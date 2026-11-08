@@ -1,0 +1,9 @@
+id,user_id,name,type,time,calories,protein,carbs,fat,notes,created_at
+"9","3","Avena con plátano, yogur y nueces","Desayuno","08:00","485","28","66","13","","2026-11-07T15:08:35.648031+00:00"
+"10","3","Pechuga de pollo, quinoa y pimientos asados","Almuerzo","14:00","680","40","92","18","","2026-11-07T15:08:35.649284+00:00"
+"11","3","Yogur griego con frutos rojos y almendras","Tentempié","17:30","195","11","26","5","","2026-11-07T15:08:35.650405+00:00"
+"12","3","Merluza al horno con patata y brócoli","Cena","21:00","580","34","79","15","","2026-11-07T15:08:35.651231+00:00"
+"13","1","Avena con plátano, yogur y nueces","Desayuno","08:00","555","44","58","17","","2026-11-07T15:39:00.761846+00:00"
+"14","1","Pechuga de pollo, quinoa y pimientos asados","Almuerzo","14:00","775","62","81","24","","2026-11-07T15:39:00.763328+00:00"
+"15","1","Yogur griego con frutos rojos y almendras","Tentempié","17:30","220","18","23","7","","2026-11-07T15:39:00.76444+00:00"
+"16","1","Merluza al horno con patata y brócoli","Cena","21:00","665","53","69","20","","2026-11-07T15:39:00.765466+00:00"

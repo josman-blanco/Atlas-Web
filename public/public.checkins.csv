@@ -1,0 +1,7 @@
+id,user_id,week_start,weight_kg,waist,hip,arm,thigh,energy,sleep,notes,created_at
+"8","1","2026-09-28","86.8","96","100","33.5","56","3","3","Primera semana. Costó empezar, pero salí los tres días.","2026-11-07T15:39:00.766845+00:00"
+"9","1","2026-10-05","86.1","95","99.4","33.65","56","3","4","Mejor descanso. Añadí una serie extra en pierna.","2026-11-07T15:39:00.768158+00:00"
+"10","1","2026-10-12","85.6","94","98.8","33.8","56","4","4","Cintura bajando; siento la plancha más estable.","2026-11-07T15:39:00.769494+00:00"
+"11","1","2026-10-19","85","93","98.2","33.95","56","4","4","Subí el ritmo de las zancadas, sin molestias.","2026-11-07T15:39:00.770688+00:00"
+"12","1","2026-10-26","84.7","92.5","97.6","34.1","56","4","5","Buenas sensaciones, cintura de 92,5.","2026-11-07T15:39:00.771941+00:00"
+"13","1","2026-11-02","84.5","92","97","34.25","56","5","5","Ritmo sostenido. Objetivo: 82 kg en 6 semanas.","2026-11-07T15:39:00.773276+00:00"
