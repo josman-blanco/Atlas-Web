@@ -1,8 +1,6 @@
 id,user_id,name,muscle,level,equipment,pictogram,description,kcal_min,custom,created_at,location
-"1","","Sentadilla con peso corporal","pierna","principiante","peso corporal","sentadilla","Pies al ancho de hombros, cadera atrás, rodillas en línea con los pies.","6","false","2026-11-07T14:30:07.855196+00:00","ambos"
 "2","","Sentadilla búlgara","pierna","intermedio","mancuernas","sentadilla","Pie trasero sobre el sofá; baja hasta que la rodilla delantera quede a 90°.","8","false","2026-11-07T14:30:07.857026+00:00","ambos"
 "3","","Zancada caminando","pierna","principiante","peso corporal","zancada","Paso largo, torso alto, rodilla trasera a poca altura del suelo.","7","false","2026-11-07T14:30:07.857947+00:00","ambos"
-"4","","Peso muerto rumano","pierna","intermedio","mancuernas","peso_muerto","Piernas semirrígidas, cadera atrás, espalda neutra, cargas pegadas a los muslos.","9","false","2026-11-07T14:30:07.858822+00:00","ambos"
 "5","","Elevación de gemelos","pierna","principiante","peso corporal","gemelos","Sube a la punta de los pies y baja controlado en 2 segundos.","4","false","2026-11-07T14:30:07.859616+00:00","ambos"
 "6","","Flexión de brazos","pecho","principiante","peso corporal","flexion","Cuerpo en línea recta, codos a 45°, pecho a dos dedos del suelo.","7","false","2026-11-07T14:30:07.860557+00:00","ambos"
 "7","","Flexión diamante","pecho","avanzado","peso corporal","flexion","Manos juntas formando rombo; trabaja tríceps y pecho interno.","8","false","2026-11-07T14:30:07.861421+00:00","ambos"
@@ -41,6 +39,8 @@ id,user_id,name,muscle,level,equipment,pictogram,description,kcal_min,custom,cre
 "41","","Peso muerto con barra","pierna","avanzado","barra","peso_muerto","Barra pegada a las piernas, espalda neutra, empuja el suelo con los pies.","11","false","2026-11-07T15:39:00.682883+00:00","gimnasio"
 "42","","Curl de bíceps en polea","bíceps","principiante","polea","curl","Codos fijos al torso, movimiento lento sin balancear.","5","false","2026-11-07T15:39:00.684737+00:00","gimnasio"
 "43","","Extensión de tríceps en polea","tríceps","principiante","polea","polea","Codos pegados al cuerpo, extiende del todo y vuelve lento.","5","false","2026-11-07T15:39:00.686367+00:00","gimnasio"
+"1","","Sentadilla con peso corporal","pierna","principiante","peso corporal","sentadilla","Pies al ancho de hombros, cadera atrás, rodillas en línea con los pies.","6","false","2026-11-07T14:30:07.855196+00:00","ambos"
+"4","","Peso muerto rumano","pierna","intermedio","mancuernas","peso_muerto","Piernas semirrígidas, cadera atrás, espalda neutra, cargas pegadas a los muslos.","9","false","2026-11-07T14:30:07.858822+00:00","ambos"
 "44","","Elevación lateral con mancuernas","hombro","principiante","mancuernas","press","Hasta la línea del hombro, codos ligeramente flexionados, sin impulso.","6","false","2026-11-07T15:39:00.687859+00:00","gimnasio"
 "45","","Abdominal en máquina","core","principiante","máquina","crunch","Rango corto y controlado; el trabajo lo hace el abdomen, no el brazo.","5","false","2026-11-07T15:39:00.689285+00:00","gimnasio"
 "46","","Cinta de correr","cardio","principiante","máquina","salto","10 min a ritmo conversacional tras el bloque de fuerza.","8","false","2026-11-07T15:39:00.690809+00:00","gimnasio"
