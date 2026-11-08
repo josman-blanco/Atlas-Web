@@ -17,6 +17,10 @@ export const users = pgTable("users", {
   name: varchar("name", { length: 120 }).notNull(),
   email: varchar("email", { length: 200 }).notNull().unique(),
   passwordHash: text("password_hash").notNull(),
+  /** Rol de acceso: user | admin */
+  role: varchar("role", { length: 20 }).notNull().default("user"),
+  /** Acceso a las zonas privadas VIP. */
+  isVip: boolean("is_vip").notNull().default(false),
   sex: varchar("sex", { length: 20 }).notNull().default("hombre"),
   age: integer("age").notNull().default(30),
   heightCm: real("height_cm").notNull().default(170),
@@ -151,6 +155,31 @@ export const tips = pgTable("tips", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
+/**
+ * Publicaciones del panel de administración: texto, imagen, gif, vídeo de
+ * YouTube, audio o cronómetro, con enlace de fuente y visibilidad pública o VIP.
+ */
+export const posts = pgTable("posts", {
+  id: serial("id").primaryKey(),
+  authorId: integer("author_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  title: varchar("title", { length: 200 }).notNull(),
+  body: text("body").notNull().default(""),
+  /** texto | imagen | gif | video | audio | cronometro */
+  kind: varchar("kind", { length: 20 }).notNull().default("texto"),
+  mediaUrl: text("media_url").notNull().default(""),
+  youtubeUrl: text("youtube_url").notNull().default(""),
+  audioUrl: text("audio_url").notNull().default(""),
+  sourceUrl: text("source_url").notNull().default(""),
+  sourceName: varchar("source_name", { length: 160 }).notNull().default(""),
+  /** publica | vip */
+  visibility: varchar("visibility", { length: 12 }).notNull().default("publica"),
+  timerSeconds: integer("timer_seconds").notNull().default(60),
+  pinned: boolean("pinned").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
 export type User = typeof users.$inferSelect;
 export type Routine = typeof routines.$inferSelect;
 export type Exercise = typeof exercises.$inferSelect;
@@ -158,3 +187,4 @@ export type Meal = typeof meals.$inferSelect;
 export type Checkin = typeof checkins.$inferSelect;
 export type Log = typeof logs.$inferSelect;
 export type Tip = typeof tips.$inferSelect;
+export type Post = typeof posts.$inferSelect;

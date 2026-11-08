@@ -24,7 +24,10 @@ export async function apiFetch<T = unknown>(
 }
 
 export function message(err: unknown): string {
-  if (err instanceof Error) return err.message;
-  if (typeof err === "string") return err;
-  return "No se pudo completar la operación.";
+  const raw = err instanceof Error ? err.message : typeof err === "string" ? err : "";
+  if (!raw) return "No se pudo completar la operación.";
+  if (raw.includes("Failed query")) {
+    return `${raw} — No se pudo consultar la base de datos: revisa DATABASE_URL (debe ser la de producción) y aplica el esquema con \`npx drizzle-kit push\`.`;
+  }
+  return raw;
 }

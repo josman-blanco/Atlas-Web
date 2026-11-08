@@ -123,7 +123,7 @@ export default function ProgressClient({
     <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
       <div className="rule-b flex flex-wrap items-end justify-between gap-4 pb-4">
         <div className="flex items-start gap-4">
-          <span className="tnum mt-1.5 text-[13px] text-verm">06</span>
+          <span className="tnum mt-1.5 text-[13px] text-verm">08</span>
           <div>
             <h1 className="text-[clamp(1.75rem,5vw,2.75rem)]">Progreso semanal</h1>
             <p className="mt-2 max-w-xl text-[15px] text-warm">

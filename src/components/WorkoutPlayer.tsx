@@ -196,7 +196,7 @@ export default function WorkoutPlayer() {
       <div className="mx-auto max-w-4xl px-5 py-8 sm:px-8">
         <div className="rule-b flex items-end justify-between gap-4 pb-4">
           <div className="flex items-start gap-4">
-            <span className="tnum mt-1.5 text-[13px] text-verm">08</span>
+            <span className="tnum mt-1.5 text-[13px] text-verm">12</span>
             <div>
               <h1 className="text-[clamp(1.75rem,5vw,2.75rem)]">Entrenar</h1>
               <p className="mt-2 max-w-xl text-[15px] text-warm">

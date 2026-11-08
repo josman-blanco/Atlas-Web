@@ -141,7 +141,7 @@ export default function NutritionClient({
         <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
           <div className="flex flex-wrap items-end justify-between gap-5">
             <div>
-              <span className="tnum text-[13px] text-verm">05 · PLAN DEL DÍA</span>
+              <span className="tnum text-[13px] text-verm">07 · PLAN DEL DÍA</span>
               <h1 className="mt-3 text-[clamp(1.9rem,6vw,3rem)]">Alimentación</h1>
               <p className="mt-2 max-w-lg text-paper/70">
                 Reparto calculado sobre tu gasto de {targets.kcal} kcal y {targets.protein} g de proteína.

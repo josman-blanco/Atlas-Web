@@ -13,26 +13,41 @@ import {
   LogOut,
   Menu,
   Settings,
+  ShieldCheck,
+  Sparkles,
   TrendingUp,
   Utensils,
+  Users,
   X,
 } from "lucide-react";
 import Pictogram from "@/components/Pictogram";
 import { cx } from "@/components/ui";
 import { apiFetch } from "@/lib/api";
 
-const NAV = [
+type NavItem = {
+  num: string;
+  href: string;
+  label: string;
+  icon: typeof LayoutGrid;
+  vipOnly?: boolean;
+  adminOnly?: boolean;
+};
+
+const NAV: NavItem[] = [
   { num: "01", href: "/app", label: "Inicio", icon: LayoutGrid },
   { num: "02", href: "/app/rutinas", label: "Rutinas", icon: Dumbbell },
   { num: "03", href: "/app/ejercicios", label: "Ejercicios", icon: BookOpenCheck },
   { num: "04", href: "/app/gimnasio", label: "Gimnasio", icon: Building2 },
-  { num: "05", href: "/app/alimentacion", label: "Alimentación", icon: Utensils },
-  { num: "06", href: "/app/progreso", label: "Progreso", icon: TrendingUp },
-  { num: "07", href: "/app/consejos", label: "Consejos", icon: Lightbulb },
-  { num: "08", href: "/app/ajustes", label: "Ajustes", icon: Settings },
+  { num: "05", href: "/app/comunidad", label: "Comunidad", icon: Users },
+  { num: "06", href: "/app/vip", label: "Zona VIP", icon: Sparkles, vipOnly: true },
+  { num: "07", href: "/app/alimentacion", label: "Alimentación", icon: Utensils },
+  { num: "08", href: "/app/progreso", label: "Progreso", icon: TrendingUp },
+  { num: "09", href: "/app/consejos", label: "Consejos", icon: Lightbulb },
+  { num: "10", href: "/app/ajustes", label: "Ajustes", icon: Settings },
+  { num: "11", href: "/app/admin", label: "Administración", icon: ShieldCheck, adminOnly: true },
 ];
 
-const MOBILE = NAV.filter((n) => ["/app", "/app/rutinas", "/app/alimentacion", "/app/progreso"].includes(n.href));
+const MOBILE_HREFS = ["/app", "/app/rutinas", "/app/alimentacion", "/app/progreso"];
 
 function Logo({ size = 26 }: { size?: number }) {
   return (
@@ -53,11 +68,15 @@ export default function Shell({
   user,
 }: {
   children: React.ReactNode;
-  user: { name: string; level: string; goal: string; email: string };
+  user: { name: string; level: string; goal: string; email: string; role?: string; isVip?: boolean };
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [online, setOnline] = useState(true);
+
+  const isAdmin = user.role === "admin";
+  const isVip = Boolean(user.isVip) || isAdmin;
+  const nav = NAV.filter((n) => (!n.vipOnly || isVip) && (!n.adminOnly || isAdmin));
 
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
@@ -93,12 +112,12 @@ export default function Shell({
         <Logo />
         <div className="leading-none">
           <div className="font-display text-[17px] tracking-tight text-paper">ATLAS</div>
-          <div className="label mt-1 text-[9px] text-warm">Entrenador en casa</div>
+          <div className="label mt-1 text-[9px] text-warm">Entrenador en casa y gimnasio</div>
         </div>
       </div>
 
-      <div className="flex-1 py-3">
-        {NAV.map((item) => {
+      <div className="flex-1 overflow-y-auto py-3">
+        {nav.map((item) => {
           const active = pathname === item.href || (item.href !== "/app" && pathname.startsWith(item.href));
           const Icon = item.icon;
           return (
@@ -119,6 +138,8 @@ export default function Shell({
               <span className={cx("tnum text-[11px]", active ? "text-verm" : "text-white/30")}>{item.num}</span>
               <Icon size={16} strokeWidth={2} />
               <span className="font-medium tracking-wide">{item.label}</span>
+              {item.vipOnly ? <span className="label ml-auto text-ochre">vip</span> : null}
+              {item.adminOnly ? <span className="label ml-auto text-verm">adm</span> : null}
             </Link>
           );
         })}
@@ -126,20 +147,19 @@ export default function Shell({
 
       <div className="border-t border-white/10 px-5 py-4">
         <div className="mb-3 flex items-center gap-3">
-          <span className="flex h-9 w-9 items-center justify-center bg-verm text-[13px] font-bold text-white">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-verm text-[13px] font-bold text-white">
             {initials}
           </span>
           <div className="min-w-0">
             <div className="truncate text-[14px] font-semibold text-paper">{user.name}</div>
-            <div className="label truncate text-[9px] text-warm">{user.level} · {user.goal}</div>
+            <div className="label truncate text-[9px] text-warm">
+              {user.level} · {user.goal}
+            </div>
           </div>
         </div>
         <div className="flex items-center justify-between">
           <span
-            className={cx(
-              "label flex items-center gap-1.5 text-[9px]",
-              online ? "text-court" : "text-ochre",
-            )}
+            className={cx("label flex items-center gap-1.5 text-[9px]", online ? "text-court" : "text-ochre")}
           >
             <span className={cx("h-1.5 w-1.5 rounded-full", online ? "bg-court" : "bg-ochre")} />
             {online ? "Conectado" : "Sin conexión · datos locales"}
@@ -155,6 +175,10 @@ export default function Shell({
     </nav>
   );
 
+  const mobileNav = NAV.filter(
+    (n) => MOBILE_HREFS.includes(n.href) && (!n.vipOnly || isVip) && (!n.adminOnly || isAdmin),
+  );
+
   return (
     <div className="min-h-screen bg-paper">
       {/* Rail lateral fijo (escritorio) */}
@@ -167,7 +191,10 @@ export default function Shell({
           <span className="font-display text-[15px]">ATLAS</span>
         </Link>
         <div className="flex items-center gap-3">
-          <Link href="/app/entrenar" className="flex h-9 items-center gap-1.5 bg-verm px-3 text-[12px] font-bold uppercase text-white">
+          <Link
+            href="/app/entrenar"
+            className="flex h-9 items-center gap-1.5 bg-verm px-3 text-[12px] font-bold uppercase text-white"
+          >
             <Flame size={14} /> Entrenar
           </Link>
           <button onClick={() => setOpen((v) => !v)} aria-label="Abrir menú" className="text-paper">
@@ -187,7 +214,7 @@ export default function Shell({
 
       {/* Barra inferior de navegación (móvil) */}
       <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-rule bg-paper-2 lg:hidden">
-        {MOBILE.map((item) => {
+        {mobileNav.map((item) => {
           const active = pathname === item.href;
           const Icon = item.icon;
           return (

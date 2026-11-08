@@ -140,6 +140,8 @@ async function seed() {
   let user = found[0];
   const demoData = {
     passwordHash: hash("demo1234"),
+    role: "admin",
+    isVip: true,
     sex: "hombre",
     age: 34,
     heightCm: 176,
@@ -232,6 +234,71 @@ async function seed() {
       completed: true,
       exercises: r.exercises.slice(0, 3).map((e) => ({ name: e.name, sets: e.sets, reps: e.reps })),
     });
+  }
+
+  console.log("· Publicaciones del panel…");
+  const existingPosts = await db.select({ id: t.posts.id }).from(t.posts).limit(1);
+  if (existingPosts.length === 0) {
+    const seedPosts: Array<Partial<typeof t.posts.$inferInsert>> = [
+      {
+        authorId: user.id,
+        title: "Cómo estructurar tu primera semana",
+        body: "Lunes, miércoles y viernes: fuerza. Martes y sábado: movilidad o caminata larga. Entre sesiones, 48 h para el mismo grupo muscular. La primera semana entra al 60 % de tu capacidad: el objetivo es el hábito, no el agotamiento. Cuando completes todas las series sin fatiga dos semanas seguidas, sube carga o repeticiones.",
+        kind: "texto",
+        visibility: "publica",
+        pinned: true,
+        sourceName: "Organización Mundial de la Salud · Actividad física",
+        sourceUrl: "https://www.who.int/es/news-room/fact-sheets/detail/physical-activity",
+      },
+      {
+        authorId: user.id,
+        title: "El plato del post-entreno",
+        body: "Mitad del plato en verdura, un cuarto de proteína y un cuarto de hidrato. Aceite de oliva virgen extra como grasa principal. En las dos horas siguientes al entreno conviene una comida con carbohidrato de rápida absorción y 0,3 g de proteína por kilo.",
+        kind: "imagen",
+        mediaUrl: "/images/comida.jpg",
+        visibility: "publica",
+        sourceName: "Harvard T.H. Chan · Healthy Eating Plate",
+        sourceUrl: "https://www.hsph.harvard.edu/nutritionsource/healthy-eating-plate/",
+      },
+      {
+        authorId: user.id,
+        title: "Vuelta a la calma: respira con el audio",
+        body: "Cuatro rondas de respiración diafragmática tras la sesión. Inhala 4 segundos por la nariz, exhala 6 por la boca. Baja las pulsaciones y prepara la recuperación.",
+        kind: "audio",
+        audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+        visibility: "publica",
+      },
+      {
+        authorId: user.id,
+        title: "Rutina guiada de 20 minutos para principiantes",
+        body: "Vídeo de referencia para quienes empiezan sin material: ejercicios básicos en casa, paso a paso y a ritmo tranquilo. Guárdalo para los días en los que no sepas por dónde empezar.",
+        kind: "video",
+        youtubeUrl: "https://www.youtube.com/watch?v=8I17t1Sl9C4",
+        visibility: "vip",
+        sourceName: "Canal de fitness en YouTube",
+        sourceUrl: "https://www.youtube.com/watch?v=8I17t1Sl9C4",
+      },
+      {
+        authorId: user.id,
+        title: "Cronómetro de descanso de 90 segundos",
+        body: "Úsalo en el móvil entre series: 90 s para ejercicios multiarticulares y 60 s para aislamientos. El pitido final te avisa de que toca la siguiente serie.",
+        kind: "cronometro",
+        timerSeconds: 90,
+        visibility: "vip",
+      },
+      {
+        authorId: user.id,
+        title: "Tu kit mínimo de casa",
+        body: "Con una pareja de mancuernas, una banda elástica, una silla estable y un suelo con espacio tienes material para doce semanas de plan. Lo importante no es el equipamiento: es no fallar a la sesión.",
+        kind: "imagen",
+        mediaUrl: "/images/equipo.jpg",
+        visibility: "vip",
+      },
+    ];
+    for (const p of seedPosts) await db.insert(t.posts).values(p as never);
+    console.log(`  + ${seedPosts.length} publicaciones`);
+  } else {
+    console.log("  · publicaciones ya presentes");
   }
 
   console.log("✓ Semilla lista. Acceso: demo@atlas.fit / demo1234");

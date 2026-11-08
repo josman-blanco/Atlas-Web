@@ -86,8 +86,13 @@ export async function POST(req: NextRequest, ctx: Ctx) {
 
     return NextResponse.json({ error: "Acción no válida." }, { status: 404 });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Error inesperado.";
-    return NextResponse.json({ error: message }, { status: 400 });
+    // Drizzle oculta la causa real (SSL, tabla ausente, credenciales): la sacamos.
+    const base = err instanceof Error ? err.message : "Error inesperado.";
+    const cause = err instanceof Error && err.cause instanceof Error ? ` → ${err.cause.message}` : "";
+    const hint = base.includes("Failed query")
+      ? " Revisa DATABASE_URL y ejecuta `npx drizzle-kit push` contra la base de datos de producción."
+      : "";
+    return NextResponse.json({ error: `${base}${cause}${hint}` }, { status: 400 });
   }
 }
 
