@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+@theme {
+  /* Papel offset del manual de entrenamiento */
+  --color-paper: #f2efe8;
+  --color-paper-2: #faf8f3;
+  --color-paper-3: #e9e5db;
+  /* Tinta */
+  --color-ink: #14130f;
+  --color-ink-2: #2a2823;
+  /* Bermellón de corrección: esfuerzo */
+  --color-verm: #e1462b;
+  --color-verm-dark: #b93318;
+  --color-verm-soft: #f7d9d1;
+  /* Verde cancha: recuperación y nutrición */
+  --color-court: #2e5e4e;
+  --color-court-soft: #dbe7e1;
+  /* Ocre Munich: rachas */
+  --color-ochre: #e0a02f;
+  /* Neutros tibios */
+  --color-warm: #8a8377;
+  --color-rule: #dad4c7;
+
+  --font-display: "Archivo Black", "Arial Black", ui-sans-serif, sans-serif;
+  --font-sans: "Barlow", "Helvetica Neue", Arial, ui-sans-serif, sans-serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: var(--color-verm);
+    color: #fff;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    line-height: 0.95;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font-family: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-verm);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  /* Cifras tabulares: el detalle tipográfico de la ficha técnica */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+    font-family: var(--font-mono);
+  }
+
+  .grain {
+    position: relative;
+  }
+
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.35;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.28'/%3E%3C/svg%3E");
+  }
+
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .rule-t {
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .rule-b {
+    border-bottom: 1px solid var(--color-rule);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
