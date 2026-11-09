@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { randomBytes, scryptSync } from "crypto";
 import { and, eq, isNull } from "drizzle-orm";
-import { db } from "./index";
+import { db, type DbExecutor } from "./index";
 import * as t from "./schema";
 import { generateStarterMeals, generateStarterPlan } from "../server/plan";
 
@@ -89,58 +89,32 @@ const TIPS: Tip[] = [
   ["Dolor articular no es dolor muscular", "Molestia muscular sostenida y difusa está bien; dolor agudo en articulación, tendón o zona lumbar no. Para y cambia el rango o el ejercicio: sin entrenador delante, tú eres el primer vigilante.", "Gimnasio", null, null],
 ];
 
-async function seed() {
-  console.log("· Sincronizando catálogo de ejercicios…");
-  let inserted = 0;
-  let updated = 0;
-  for (const [name, muscle, level, equipment, location, pictogram, description, kcalMin] of CATALOG) {
-    const existing = await db
-      .select({ id: t.exercises.id })
-      .from(t.exercises)
-      .where(and(isNull(t.exercises.userId), eq(t.exercises.name, name)))
-      .limit(1);
-    if (existing.length === 0) {
-      await db.insert(t.exercises).values({
-        userId: null,
-        name,
-        muscle,
-        level,
-        equipment,
-        location,
-        pictogram,
-        description,
-        kcalMin,
-        custom: false,
-      });
-      inserted++;
-    } else {
-      await db
-        .update(t.exercises)
-        .set({ muscle, level, equipment, location, pictogram, description, kcalMin })
-        .where(eq(t.exercises.id, existing[0].id));
-      updated++;
-    }
-  }
-  console.log(`  + ${inserted} nuevos · ${updated} actualizados`);
+export async function seedDemo(database: DbExecutor = db, options: { reset?: boolean; quiet?: boolean } = {}) {
+  const { reset = false, quiet = false } = options;
+  const log = (...args: unknown[]) => { if (!quiet) console.log(...args); };
+  log("· Sincronizando catálogo de ejercicios…");
+  const existingCatalog = await database.select({ id: t.exercises.id, name: t.exercises.name })
+    .from(t.exercises).where(isNull(t.exercises.userId));
+  const names = new Set(existingCatalog.map((exercise) => exercise.name));
+  const missing = CATALOG.filter(([name]) => !names.has(name));
+  if (missing.length) await database.insert(t.exercises).values(missing.map(([name, muscle, level, equipment, location, pictogram, description, kcalMin]) => ({
+    userId: null, name, muscle, level, equipment, location, pictogram, description, kcalMin, custom: false,
+  })));
+  log(`  + ${missing.length} ejercicios nuevos`);
 
-  console.log("· Sincronizando fichas de consejo…");
-  let tipsAdded = 0;
-  for (const [title, body, category, level, goal] of TIPS) {
-    const existing = await db.select({ id: t.tips.id }).from(t.tips).where(eq(t.tips.title, title)).limit(1);
-    if (existing.length === 0) {
-      await db.insert(t.tips).values({ title, body, category, level, goal });
-      tipsAdded++;
-    }
-  }
-  console.log(`  + ${tipsAdded} consejos nuevos`);
+  const existingTips = await database.select({ title: t.tips.title }).from(t.tips);
+  const tipTitles = new Set(existingTips.map((tip) => tip.title));
+  const missingTips = TIPS.filter(([title]) => !tipTitles.has(title));
+  if (missingTips.length) await database.insert(t.tips).values(missingTips.map(([title, body, category, level, goal]) => ({ title, body, category, level, goal })));
+  log(`  + ${missingTips.length} consejos nuevos`);
 
-  console.log("· Preparando usuario demo…");
+  log("· Preparando usuario demo…");
   const email = "demo@atlas.fit";
-  const found = await db.select().from(t.users).where(eq(t.users.email, email)).limit(1);
+  const found = await database.select().from(t.users).where(eq(t.users.email, email)).limit(1);
   let user = found[0];
   const demoData = {
     passwordHash: hash("demo1234"),
-    role: "admin",
+    role: "user",
     isVip: true,
     sex: "hombre",
     age: 34,
@@ -153,21 +127,21 @@ async function seed() {
     location: "ambos",
     equipment: ["peso corporal", "mancuernas", "banda elástica", "silla"],
     measurements: { cintura: 92, cadera: 100, brazo: 34, muslo: 56 },
-    readTips: [1, 2],
+    readTips: [],
     notifyEnabled: true,
     notifyHour: 8,
     soundEnabled: true,
   };
 
-  if (user) {
-    await db.delete(t.routines).where(eq(t.routines.userId, user.id));
-    await db.delete(t.meals).where(eq(t.meals.userId, user.id));
-    await db.delete(t.checkins).where(eq(t.checkins.userId, user.id));
-    await db.delete(t.logs).where(eq(t.logs.userId, user.id));
-    const updatedRows = await db.update(t.users).set(demoData).where(eq(t.users.id, user.id)).returning();
+  if (user && reset) {
+    await database.delete(t.routines).where(eq(t.routines.userId, user.id));
+    await database.delete(t.meals).where(eq(t.meals.userId, user.id));
+    await database.delete(t.checkins).where(eq(t.checkins.userId, user.id));
+    await database.delete(t.logs).where(eq(t.logs.userId, user.id));
+    const updatedRows = await database.update(t.users).set(demoData).where(eq(t.users.id, user.id)).returning();
     user = updatedRows[0];
-  } else {
-    const insertedRows = await db
+  } else if (!user) {
+    const insertedRows = await database
       .insert(t.users)
       .values({
         name: "Marcos Álvarez",
@@ -178,9 +152,16 @@ async function seed() {
     user = insertedRows[0];
   }
 
-  console.log("· Generando plan del demo…");
-  await generateStarterPlan(user);
-  await generateStarterMeals(user);
+  const hasRoutines = await database.select({ id: t.routines.id }).from(t.routines).where(eq(t.routines.userId, user.id)).limit(1);
+  const hasMeals = await database.select({ id: t.meals.id }).from(t.meals).where(eq(t.meals.userId, user.id)).limit(1);
+  const hasCheckins = await database.select({ id: t.checkins.id }).from(t.checkins).where(eq(t.checkins.userId, user.id)).limit(1);
+  if (!hasRoutines.length) await generateStarterPlan(user, database);
+  if (!hasMeals.length) await generateStarterMeals(user, database);
+  if (hasCheckins.length) {
+    log("✓ Datos demo conservados.");
+    return;
+  }
+  log("· Generando historial del demo…");
 
   // Historial de check-ins: 6 semanas de progreso realista.
   const base = new Date();
@@ -200,7 +181,7 @@ async function seed() {
     const d = new Date(monday);
     d.setDate(monday.getDate() - h.weeksAgo * 7);
     const iso = d.toISOString().slice(0, 10);
-    await db.insert(t.checkins).values({
+    await database.insert(t.checkins).values({
       userId: user.id,
       weekStart: iso,
       weightKg: h.weight,
@@ -215,7 +196,7 @@ async function seed() {
   }
 
   // Sesiones de las últimas 3 semanas (la última, hoy).
-  const routineRows = await db.select().from(t.routines).where(eq(t.routines.userId, user.id));
+  const routineRows = await database.select().from(t.routines).where(eq(t.routines.userId, user.id));
   const pattern = [0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0]; // 1 = sesión hecha
   for (let i = 13; i >= 0; i--) {
     const d = new Date();
@@ -224,7 +205,7 @@ async function seed() {
     if (!pattern[13 - i]) continue;
     const r = routineRows[(13 - i) % Math.max(1, routineRows.length)];
     if (!r) continue;
-    await db.insert(t.logs).values({
+    await database.insert(t.logs).values({
       userId: user.id,
       routineId: r.id,
       routineName: r.name,
@@ -236,10 +217,10 @@ async function seed() {
     });
   }
 
-  console.log("· Publicaciones del panel…");
-  const existingPosts = await db.select({ id: t.posts.id }).from(t.posts).limit(1);
+  log("· Publicaciones del panel…");
+  const existingPosts = await database.select({ id: t.posts.id }).from(t.posts).limit(1);
   if (existingPosts.length === 0) {
-    const seedPosts: Array<Partial<typeof t.posts.$inferInsert>> = [
+    const seedPosts: Array<typeof t.posts.$inferInsert> = [
       {
         authorId: user.id,
         title: "Cómo estructurar tu primera semana",
@@ -295,18 +276,20 @@ async function seed() {
         visibility: "vip",
       },
     ];
-    for (const p of seedPosts) await db.insert(t.posts).values(p as never);
-    console.log(`  + ${seedPosts.length} publicaciones`);
+    await database.insert(t.posts).values(seedPosts);
+    log(`  + ${seedPosts.length} publicaciones`);
   } else {
-    console.log("  · publicaciones ya presentes");
+    log("  · publicaciones ya presentes");
   }
 
-  console.log("✓ Semilla lista. Acceso: demo@atlas.fit / demo1234");
+  log("✓ Semilla lista. Acceso: demo@atlas.fit / demo1234");
 }
 
-seed()
-  .then(() => process.exit(0))
-  .catch((err) => {
-    console.error(err);
-    process.exit(1);
-  });
+if (require.main === module) {
+  seedDemo(db, { reset: process.argv.includes("--reset-demo") })
+    .then(() => process.exit(0))
+    .catch(() => {
+      console.error("No se pudo preparar la demo. Revisa DATABASE_URL y los permisos de la base.");
+      process.exit(1);
+    });
+}

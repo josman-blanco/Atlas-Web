@@ -1,33 +1,38 @@
-/** Cliente de API compartido: errores en español y JSON automático. */
+/** Cliente de API: mensajes breves y seguros, sin SQL ni credenciales. */
 export async function apiFetch<T = unknown>(
   path: string,
   init?: RequestInit & { json?: unknown },
 ): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
   if (init?.json !== undefined) headers["Content-Type"] = "application/json";
-  const res = await fetch(path, {
-    ...init,
-    headers: { ...headers, ...(init?.headers as Record<string, string>) },
-    body: init?.json !== undefined ? JSON.stringify(init.json) : init?.body,
-    cache: "no-store",
-  });
-  let data: Record<string, unknown> = {};
+  let res: Response;
   try {
-    data = (await res.json()) as Record<string, unknown>;
+    res = await fetch(path, {
+      ...init,
+      headers: { ...headers, ...(init?.headers as Record<string, string>) },
+      body: init?.json !== undefined ? JSON.stringify(init.json) : init?.body,
+      cache: "no-store",
+    });
   } catch {
-    data = {};
+    throw new Error("No hay conexión con el servidor. Comprueba tu conexión e inténtalo de nuevo.");
   }
+  let data: Record<string, unknown> = {};
+  try { data = await res.json(); } catch { /* respuesta de infraestructura sin JSON */ }
   if (!res.ok) {
-    throw new Error(typeof data.error === "string" ? data.error : "No se pudo completar la operación.");
+    const text = typeof data.error === "string" ? data.error : "";
+    throw new Error(text && !/Failed query|postgresql:\/\//i.test(text)
+      ? text
+      : res.status === 401 ? "Inicia sesión para continuar."
+      : res.status === 403 ? "No tienes permisos para esta operación."
+      : "El servidor no pudo completar la operación. Inténtalo de nuevo.");
   }
   return data as T;
 }
 
 export function message(err: unknown): string {
   const raw = err instanceof Error ? err.message : typeof err === "string" ? err : "";
-  if (!raw) return "No se pudo completar la operación.";
-  if (raw.includes("Failed query")) {
-    return `${raw} — No se pudo consultar la base de datos: revisa DATABASE_URL (debe ser la de producción) y aplica el esquema con \`npx drizzle-kit push\`.`;
+  if (!raw || /Failed query|postgresql:\/\/|password_hash/i.test(raw)) {
+    return "No se pudo completar la operación. Inténtalo de nuevo o revisa la conexión con la base de datos.";
   }
   return raw;
 }

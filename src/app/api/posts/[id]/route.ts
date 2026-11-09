@@ -7,11 +7,6 @@ import { explainError } from "@/server/errors";
 
 type Ctx = { params: Promise<{ id: string }> };
 
-async function canManage(role: string, id: number, authorId: number, userId: number) {
-  if (role === "admin") return true;
-  return authorId === userId;
-}
-
 export async function PATCH(req: NextRequest, ctx: Ctx) {
   const { id } = await ctx.params;
   const user = await getSessionUser();
@@ -20,7 +15,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
     const found = await db.select().from(posts).where(eq(posts.id, Number(id))).limit(1);
     const post = found[0];
     if (!post) return NextResponse.json({ error: "Publicación no encontrada." }, { status: 404 });
-    if (!(await canManage(user.role, post.id, post.authorId, user.id)))
+    if (user.role !== "admin")
       return NextResponse.json({ error: "No tienes permiso para editarla." }, { status: 403 });
 
     const b = await req.json();
@@ -61,7 +56,7 @@ export async function DELETE(_req: NextRequest, ctx: Ctx) {
     const found = await db.select().from(posts).where(eq(posts.id, Number(id))).limit(1);
     const post = found[0];
     if (!post) return NextResponse.json({ error: "Publicación no encontrada." }, { status: 404 });
-    if (!(await canManage(user.role, post.id, post.authorId, user.id)))
+    if (user.role !== "admin")
       return NextResponse.json({ error: "No tienes permiso para borrarla." }, { status: 403 });
 
     await db.delete(posts).where(and(eq(posts.id, post.id)));

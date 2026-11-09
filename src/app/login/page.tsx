@@ -14,13 +14,18 @@ function LoginForm() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  function destination() {
+    const next = new URLSearchParams(window.location.search).get("next");
+    return next && /^\/(admin|app)(\/[a-z0-9-]+)*\/?$/i.test(next) ? next : "/app";
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError("");
     try {
       await apiFetch("/api/auth/login", { method: "POST", json: { email, password } });
-      router.push("/app");
+      router.replace(destination());
       router.refresh();
     } catch (err) {
       setError(message(err));
@@ -33,7 +38,7 @@ function LoginForm() {
     setError("");
     try {
       await apiFetch("/api/auth/login", { method: "POST", json: { email: "demo@atlas.fit", password: "demo1234" } });
-      router.push("/app");
+      router.replace(destination());
       router.refresh();
     } catch (err) {
       setError(message(err));

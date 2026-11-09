@@ -1,3 +1,4 @@
+import { explainError } from "@/server/errors";
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { create, list, type Kind } from "@/server/data";
@@ -16,7 +17,7 @@ export async function GET(_req: NextRequest, ctx: Ctx) {
     return NextResponse.json({ items: rows });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Error al leer los datos." },
+      { error: explainError(err) },
       { status: 400 },
     );
   }
@@ -34,7 +35,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
     return NextResponse.json({ item: row }, { status: 201 });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "No se pudo crear." },
+      { error: explainError(err) },
       { status: 400 },
     );
   }

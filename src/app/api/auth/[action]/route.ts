@@ -10,6 +10,11 @@ import {
   verifyPassword,
 } from "@/lib/auth";
 import { generateStarterMeals, generateStarterPlan } from "@/server/plan";
+import { ensureDatabase } from "@/db/bootstrap";
+import { explainError } from "@/server/errors";
+
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 type Ctx = { params: Promise<{ action: string }> };
 
@@ -24,6 +29,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export async function POST(req: NextRequest, ctx: Ctx) {
   const { action } = await ctx.params;
   try {
+    await ensureDatabase();
     if (action === "register") {
       const b = await req.json();
       const name = String(b.name ?? "").trim();
@@ -86,13 +92,9 @@ export async function POST(req: NextRequest, ctx: Ctx) {
 
     return NextResponse.json({ error: "Acción no válida." }, { status: 404 });
   } catch (err) {
-    // Drizzle oculta la causa real (SSL, tabla ausente, credenciales): la sacamos.
-    const base = err instanceof Error ? err.message : "Error inesperado.";
-    const cause = err instanceof Error && err.cause instanceof Error ? ` → ${err.cause.message}` : "";
-    const hint = base.includes("Failed query")
-      ? " Revisa DATABASE_URL y ejecuta `npx drizzle-kit push` contra la base de datos de producción."
-      : "";
-    return NextResponse.json({ error: `${base}${cause}${hint}` }, { status: 400 });
+    const friendly = explainError(err);
+    console.error("[auth] ", friendly);
+    return NextResponse.json({ error: friendly }, { status: 400 });
   }
 }
 
@@ -152,7 +154,6 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
     const updated = await db.update(users).set(patch).where(eq(users.id, user.id)).returning();
     return NextResponse.json({ user: publicUser(updated[0]) });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Error inesperado.";
-    return NextResponse.json({ error: message }, { status: 400 });
+    return NextResponse.json({ error: explainError(err) }, { status: 400 });
   }
 }

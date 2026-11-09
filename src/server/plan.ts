@@ -1,5 +1,5 @@
 import { and, desc, eq, isNull, or } from "drizzle-orm";
-import { db } from "@/db";
+import { db, type DbExecutor } from "@/db";
 import * as t from "@/db/schema";
 import {
   DAYS,
@@ -30,8 +30,8 @@ const FOCUS_MUSCLES: Record<string, string[]> = {
   "Respiración": ["movilidad"],
 };
 
-export async function catalog(userId: number): Promise<t.Exercise[]> {
-  return db
+export async function catalog(userId: number, executor: DbExecutor = db): Promise<t.Exercise[]> {
+  return executor
     .select()
     .from(t.exercises)
     .where(or(isNull(t.exercises.userId), eq(t.exercises.userId, userId)))
@@ -126,16 +126,16 @@ const PLACE_NOTE: Record<string, string> = {
 };
 
 /** Genera el plan inicial (y el de cada nueva cuenta) a partir de la ficha. */
-export async function generateStarterPlan(user: t.User): Promise<number> {
+export async function generateStarterPlan(user: t.User, executor: DbExecutor = db): Promise<number> {
   const vol = volume(user.level);
   const place: Place = (user.location as Place) || "casa";
   const slots = scheduleFor(place, user.level, user.goal);
-  const list = await catalog(user.id);
+  const list = await catalog(user.id, executor);
   let created = 0;
   for (const slot of slots) {
     const picked = pickExercises(list, slot.focus, user.level, user.equipment, 5, slot.location);
     if (!picked.length) continue;
-    await db.insert(t.routines).values({
+    await executor.insert(t.routines).values({
       userId: user.id,
       name: `${slot.focus} · ${slot.day}`,
       day: slot.day,
@@ -167,7 +167,7 @@ function repScheme(goal: string, e: t.Exercise): string {
 }
 
 /** Plan alimentario inicial repartido por porcentajes sobre el gasto. */
-export async function generateStarterMeals(user: t.User): Promise<number> {
+export async function generateStarterMeals(user: t.User, executor: DbExecutor = db): Promise<number> {
   const tg = targets(user.sex, user.weightKg, user.heightCm, user.age, user.activity, user.goal);
   const vegan = user.diet === "vegetariana" || user.diet === "vegana";
   const p = Math.round;
@@ -179,7 +179,7 @@ export async function generateStarterMeals(user: t.User): Promise<number> {
   ];
   for (const [type, time, name, pct] of plan) {
     const kcal = p((tg.kcal * pct) / 5) * 5;
-    await db.insert(t.meals).values({
+    await executor.insert(t.meals).values({
       userId: user.id,
       name,
       type,

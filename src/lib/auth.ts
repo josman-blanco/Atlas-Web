@@ -1,8 +1,9 @@
 import { randomBytes, scryptSync, timingSafeEqual } from "crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { eq, and, gt } from "drizzle-orm";
 import { db } from "@/db";
 import { sessions, users, type User } from "@/db/schema";
+import { ensureDatabase } from "@/db/bootstrap";
 
 export const SESSION_COOKIE = "atlas_session";
 const THIRTY_DAYS = 60 * 60 * 24 * 30;
@@ -27,11 +28,12 @@ export async function createSession(userId: number): Promise<void> {
   const expiresAt = new Date(Date.now() + THIRTY_DAYS * 1000);
   await db.insert(sessions).values({ token, userId, expiresAt });
   const store = await cookies();
+  const requestHeaders = await headers();
+  const https = requestHeaders.get("x-forwarded-proto") === "https" || process.env.VERCEL === "1";
   store.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
-    // Sin `secure` para que funcione igual en http (previsualización local) y https.
-    secure: false,
+    secure: https,
     path: "/",
     maxAge: THIRTY_DAYS,
   });
@@ -50,6 +52,7 @@ export async function getSessionUser(): Promise<User | null> {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   if (!token) return null;
+  await ensureDatabase();
   const rows = await db
     .select({ user: users })
     .from(sessions)

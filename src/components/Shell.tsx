@@ -44,7 +44,7 @@ const NAV: NavItem[] = [
   { num: "08", href: "/app/progreso", label: "Progreso", icon: TrendingUp },
   { num: "09", href: "/app/consejos", label: "Consejos", icon: Lightbulb },
   { num: "10", href: "/app/ajustes", label: "Ajustes", icon: Settings },
-  { num: "11", href: "/app/admin", label: "Administración", icon: ShieldCheck, adminOnly: true },
+  { num: "11", href: "/admin", label: "Administración", icon: ShieldCheck, adminOnly: true },
 ];
 
 const MOBILE_HREFS = ["/app", "/app/rutinas", "/app/alimentacion", "/app/progreso"];

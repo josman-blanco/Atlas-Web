@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { desc } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { posts } from "@/db/schema";
 import { getSessionUser } from "@/lib/auth";
@@ -23,12 +23,15 @@ function bodyFrom(b: Record<string, unknown>) {
   };
 }
 
-/** Listado de publicaciones (el filtrado por visibilidad se hace en la página). */
+/** Listado seguro: las publicaciones VIP nunca se envían a cuentas sin acceso. */
 export async function GET() {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Sesión caducada." }, { status: 401 });
   try {
-    const rows = await db.select().from(posts).orderBy(desc(posts.pinned), desc(posts.createdAt));
+    const canSeeVip = user.isVip || user.role === "admin";
+    const rows = await db.select().from(posts)
+      .where(canSeeVip ? undefined : eq(posts.visibility, "publica"))
+      .orderBy(desc(posts.pinned), desc(posts.createdAt));
     return NextResponse.json({ items: rows });
   } catch (err) {
     return NextResponse.json({ error: explainError(err) }, { status: 400 });

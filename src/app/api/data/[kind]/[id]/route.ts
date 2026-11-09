@@ -1,3 +1,4 @@
+import { explainError } from "@/server/errors";
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { create, remove, update, type Kind } from "@/server/data";
@@ -31,7 +32,7 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
     return NextResponse.json({ item: row });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "No se pudo actualizar." },
+      { error: explainError(err) },
       { status: 400 },
     );
   }
@@ -49,7 +50,7 @@ export async function DELETE(_req: NextRequest, ctx: Ctx) {
     return NextResponse.json({ ok: true });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "No se pudo borrar." },
+      { error: explainError(err) },
       { status: 400 },
     );
   }

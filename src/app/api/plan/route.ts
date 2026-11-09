@@ -1,3 +1,4 @@
+import { explainError } from "@/server/errors";
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { getPlan, saveSession, catalog, pickExercises } from "@/server/plan";
@@ -10,7 +11,7 @@ export async function GET() {
     return NextResponse.json({ plan });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "No se pudo calcular el plan." },
+      { error: explainError(err) },
       { status: 400 },
     );
   }
@@ -32,7 +33,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ item: log }, { status: 201 });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "No se pudo guardar la sesión." },
+      { error: explainError(err) },
       { status: 400 },
     );
   }
@@ -67,7 +68,7 @@ export async function PATCH(req: NextRequest) {
     });
   } catch (err) {
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Sin sugerencias." },
+      { error: explainError(err) },
       { status: 400 },
     );
   }
